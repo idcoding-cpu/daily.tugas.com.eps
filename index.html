@@ -1,0 +1,656 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Epsilon Daily Challenge</title>
+<style>
+:root{
+ --red:#d92732;--black:#17191d;--white:#fff;
+ --bg:#f4f5f7;--muted:#747b84;--line:#e5e7eb;
+ --green:#168b58;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--black);
+ font-family:Arial,Helvetica,sans-serif;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+header{
+ height:68px;background:white;border-bottom:1px solid var(--line);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 6%;position:sticky;top:0;z-index:5;
+}
+.brand{font-weight:900;letter-spacing:1.5px;font-size:17px}
+.brand span{color:var(--red)}
+.nav{display:flex;align-items:center;gap:16px}
+.nav button{
+ border:0;background:transparent;font-weight:bold;color:#444;
+}
+.nav .logout{color:var(--red)}
+main{max-width:1100px;margin:auto;padding:30px 20px}
+.hero{
+ background:var(--black);color:white;padding:30px;
+ border-radius:13px;position:relative;overflow:hidden;
+}
+.hero:after{
+ content:"";position:absolute;width:180px;height:180px;
+ border:35px solid #d9273225;border-radius:50%;
+ right:-40px;top:-55px;
+}
+.hero small{color:#ff777e;letter-spacing:2px;font-weight:bold}
+.hero h1{font-size:32px;margin:12px 0}
+.hero p{color:#c3c7ce;max-width:600px;line-height:1.6}
+.stats{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:13px;margin:20px 0;
+}
+.stat,.panel,.field{
+ background:white;border:1px solid var(--line);
+ border-radius:10px;padding:18px;
+}
+.stat strong{display:block;font-size:24px}
+.stat span{color:var(--muted);font-size:12px}
+.section-title{
+ display:flex;align-items:center;justify-content:space-between;
+ margin:30px 0 14px;
+}
+.section-title h2{font-size:20px;margin:0}
+.fields{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:13px;
+}
+.field{cursor:pointer;transition:.15s}
+.field:hover{border-color:var(--red);transform:translateY(-2px)}
+.field .number{font-size:11px;color:var(--red);font-weight:bold}
+.field h3{font-size:15px;margin:12px 0 5px}
+.field p{font-size:12px;color:var(--muted);margin:0}
+.field .arrow{float:right;color:var(--red);font-weight:bold}
+.primary{
+ background:var(--red);color:white;border:0;
+ padding:12px 17px;border-radius:6px;font-weight:bold;
+}
+.secondary{
+ background:white;border:1px solid var(--line);
+ color:var(--black);padding:11px 15px;border-radius:6px;
+ font-weight:bold;
+}
+input{
+ width:100%;padding:13px;border:1px solid var(--line);
+ border-radius:6px;margin:7px 0 14px;outline:none;
+}
+input:focus{border-color:var(--red)}
+.auth-wrap{
+ min-height:100vh;display:grid;place-items:center;padding:20px;
+}
+.auth{
+ width:100%;max-width:410px;background:white;padding:30px;
+ border:1px solid var(--line);border-radius:12px;
+}
+.auth h1{font-size:25px;margin-bottom:5px}
+.auth p{font-size:13px;color:var(--muted)}
+.auth button{width:100%;margin-top:8px}
+.auth-switch{text-align:center;margin-top:18px;font-size:13px}
+.auth-switch a{color:var(--red);font-weight:bold;cursor:pointer}
+.quiz-panel{
+ max-width:760px;margin:25px auto;background:white;
+ padding:25px;border:1px solid var(--line);border-radius:12px;
+}
+.progress{
+ height:7px;background:#eee;border-radius:20px;overflow:hidden;
+ margin:15px 0 24px;
+}
+.progress div{height:100%;background:var(--red);width:0;transition:.2s}
+.question-meta{font-size:12px;color:var(--red);font-weight:bold}
+.question{font-size:22px;line-height:1.4;margin:15px 0 22px}
+.answers{display:grid;gap:10px}
+.answer{
+ border:1px solid var(--line);border-radius:7px;
+ padding:14px;text-align:left;background:white;
+}
+.answer:hover:not(:disabled){border-color:var(--red)}
+.answer.correct{background:#e8f8f0;border-color:var(--green);color:#116b43}
+.answer.wrong{background:#fff0f0;border-color:var(--red);color:#b4232c}
+.answer:disabled{cursor:default}
+.quiz-bottom{
+ display:flex;justify-content:space-between;align-items:center;
+ margin-top:22px;gap:10px
+}
+.result{text-align:center;padding:25px 5px}
+.result-score{font-size:55px;font-weight:900;color:var(--red)}
+.review{text-align:left;border-top:1px solid var(--line);padding:14px 0}
+.review small{color:var(--muted)}
+.notice{
+ font-size:12px;color:var(--muted);line-height:1.6;
+ background:#f7f7f8;border-radius:7px;padding:12px;margin-top:18px
+}
+footer{text-align:center;padding:30px;color:#858b93;font-size:11px}
+@media(max-width:700px){
+ .fields{grid-template-columns:repeat(2,1fr)}
+ .stats{grid-template-columns:repeat(3,1fr)}
+ .stat{padding:12px}
+ .stat strong{font-size:20px}
+ .hero h1{font-size:26px}
+}
+@media(max-width:430px){
+ .fields{grid-template-columns:1fr 1fr;gap:8px}
+ .field{padding:13px}
+ .field h3{font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<section id="authPage" class="auth-wrap">
+ <div class="auth">
+  <div class="brand">EPSILON <span>CHALLENGE</span></div>
+  <div id="loginForm">
+   <h1>Welcome Back.</h1>
+   <p>Sign in to your Epsilon learning account.</p>
+   <label>Username</label>
+   <input id="loginUser" placeholder="Your username">
+   <label>Password</label>
+   <input id="loginPass" type="password" placeholder="Your password">
+   <button class="primary" onclick="login()">LOGIN</button>
+   <div class="auth-switch">
+    Don't have an account?
+    <a onclick="showRegister()">Create Account</a>
+   </div>
+  </div>
+  <div id="registerForm" class="hidden">
+   <h1>Create Account.</h1>
+   <p>Create your local challenge profile.</p>
+   <label>Full Name</label>
+   <input id="regName" placeholder="Your name">
+   <label>Username</label>
+   <input id="regUser" placeholder="Choose username">
+   <label>Password</label>
+   <input id="regPass" type="password" placeholder="Choose password">
+   <button class="primary" onclick="register()">CREATE ACCOUNT</button>
+   <div class="auth-switch">
+    Already registered? <a onclick="showLogin()">Login</a>
+   </div>
+  </div>
+  <div class="notice">
+   Frontend demo authentication. Account data is stored locally
+   in this browser and is not suitable for real accounts.
+  </div>
+  <div id="authMessage"></div>
+ </div>
+</section>
+
+<!-- APP -->
+<div id="app" class="hidden">
+<header>
+ <div class="brand">EPSILON <span>DAILY</span></div>
+ <div class="nav">
+  <button onclick="goHome()">Dashboard</button>
+  <button class="logout" onclick="logout()">Logout</button>
+ </div>
+</header>
+
+<main id="homePage">
+ <section class="hero">
+  <small>EPSILON COMMUNITY ID PH ©</small>
+  <h1>Daily Challenge.</h1>
+  <p>Improve your technology knowledge. Learn, practice,
+  and challenge yourself every day.</p>
+  <button class="primary" onclick="document.getElementById('fieldSection').scrollIntoView({behavior:'smooth'})">
+   START CHALLENGE
+  </button>
+ </section>
+
+ <div class="stats">
+  <div class="stat"><strong id="statName">Student</strong><span>Participant</span></div>
+  <div class="stat"><strong id="statDone">0</strong><span>Completed sessions</span></div>
+  <div class="stat"><strong id="statBest">0%</strong><span>Best score</span></div>
+ </div>
+
+ <div class="section-title" id="fieldSection">
+  <h2>Select Your Field</h2>
+  <span class="question-meta">10 MAIN FIELDS</span>
+ </div>
+ <div class="fields" id="fieldGrid"></div>
+
+ <div class="section-title"><h2>Other Category</h2></div>
+ <div class="panel">
+  <h3>Technology General</h3>
+  <p style="color:#747b84;font-size:13px">Mixed technology questions covering basic concepts.</p>
+  <button class="primary" onclick="startQuiz('other')">START GENERAL CHALLENGE</button>
+ </div>
+
+ <div class="section-title"><h2>Recent Results</h2></div>
+ <div class="panel" id="history">No challenge completed yet.</div>
+</main>
+
+<section id="quizPage" class="hidden">
+ <div class="quiz-panel">
+  <div class="question-meta" id="quizField">FIELD</div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <div class="question-meta" id="questionNumber">QUESTION 1 / 10</div>
+  <h2 class="question" id="questionText"></h2>
+  <div class="answers" id="answers"></div>
+  <div class="quiz-bottom">
+   <span class="muted" id="answeredCount">Answered: 0/10</span>
+   <button class="primary" id="nextButton" disabled onclick="nextQuestion()">NEXT QUESTION</button>
+  </div>
+  <div id="feedback" style="margin-top:15px;font-size:13px"></div>
+ </div>
+</section>
+
+<section id="resultPage" class="hidden">
+ <div class="quiz-panel result">
+  <div class="question-meta">CHALLENGE COMPLETED</div>
+  <h1>Your Result</h1>
+  <div class="result-score" id="finalScore">0%</div>
+  <h2 id="resultMessage">Good effort.</h2>
+  <p id="resultDetail" style="color:#747b84"></p>
+  <button class="primary" onclick="retryQuiz()">TRY AGAIN</button>
+  <button class="secondary" onclick="goHome()">DASHBOARD</button>
+  <div id="answerReview" style="margin-top:25px"></div>
+ </div>
+</section>
+
+<footer>EPSILON COMMUNITY ID PH © · DAILY CHALLENGE</footer>
+</div>
+
+<script>
+"use strict";
+
+/*
+  Question bank:
+  10 concepts per field × 3 question styles = 30 questions.
+  Each session randomly selects 10 different questions.
+*/
+
+const fields = [
+ {id:"programmer",name:"Programmer",desc:"Programming logic and software development"},
+ {id:"ai",name:"AI Developer",desc:"Artificial intelligence and machine learning"},
+ {id:"security",name:"Cyber Security",desc:"Security principles and protection"},
+ {id:"ethical",name:"Ethical Hacking",desc:"Authorized security testing concepts"},
+ {id:"defense",name:"Defense Team",desc:"Monitoring, incident response and defense"},
+ {id:"cloud",name:"Cloud Server Developer",desc:"Cloud infrastructure and deployment"},
+ {id:"fullstack",name:"Fullstack Developer",desc:"Frontend, backend and databases"},
+ {id:"design",name:"UI/UX Designer",desc:"Interface and user experience"},
+ {id:"network",name:"Networking",desc:"Computer networks and protocols"},
+ {id:"hardware",name:"Hardware & IoT",desc:"Computer components and connected devices"}
+];
+
+const concepts = {
+ programmer:[
+ ["HTML","Membangun struktur halaman web","Bahasa markup untuk menyusun konten web"],
+ ["CSS","Mengatur tampilan dan layout","Bahasa stylesheet untuk desain halaman"],
+ ["JavaScript","Membuat interaksi pada halaman web","Bahasa pemrograman untuk interaktivitas web"],
+ ["Python","Bahasa serbaguna yang mudah dibaca","Bahasa pemrograman tingkat tinggi"],
+ ["Variable","Menyimpan nilai dalam program","Tempat menyimpan data sementara"],
+ ["Function","Mengelompokkan instruksi yang dapat dipanggil kembali","Blok kode yang dapat digunakan ulang"],
+ ["Loop","Menjalankan instruksi berulang","Struktur perulangan dalam program"],
+ ["Array","Menyimpan kumpulan data berurutan","Struktur data berisi banyak elemen"],
+ ["Algorithm","Urutan langkah untuk menyelesaikan masalah","Prosedur logis penyelesaian masalah"],
+ ["Debugging","Mencari dan memperbaiki kesalahan kode","Proses menemukan bug dalam program"]
+ ],
+ ai:[
+ ["Machine Learning","Model belajar pola dari data","Metode pembelajaran pola menggunakan data"],
+ ["Dataset","Kumpulan data untuk proses pelatihan atau evaluasi","Sekumpulan data yang digunakan model"],
+ ["Training","Proses melatih model menggunakan data","Tahap pembelajaran parameter model"],
+ ["Inference","Proses model menghasilkan prediksi","Tahap penggunaan model yang sudah dilatih"],
+ ["Neural Network","Model komputasi yang terinspirasi jaringan neuron","Arsitektur berlapis untuk mempelajari pola"],
+ ["Prompt","Instruksi yang diberikan kepada model AI","Masukan berupa instruksi untuk model"],
+ ["Token","Unit teks yang diproses model bahasa","Potongan teks dalam pemrosesan bahasa"],
+ ["Overfitting","Model terlalu menyesuaikan data latihan","Kondisi model gagal melakukan generalisasi"],
+ ["Classification","Mengelompokkan data ke dalam kategori","Tugas prediksi label kelas"],
+ ["Computer Vision","Bidang AI yang memahami gambar atau video","Teknologi analisis informasi visual"]
+ ],
+ security:[
+ ["Encryption","Mengubah data menjadi bentuk terlindungi","Melindungi kerahasiaan data melalui penyandian"],
+ ["MFA","Menggunakan lebih dari satu faktor autentikasi","Verifikasi identitas dengan beberapa faktor"],
+ ["Firewall","Mengatur lalu lintas jaringan berdasarkan aturan","Kontrol lalu lintas jaringan"],
+ ["Phishing","Penipuan untuk memperoleh informasi sensitif","Serangan rekayasa sosial melalui pesan palsu"],
+ ["Patch","Pembaruan untuk memperbaiki masalah perangkat lunak","Perbaikan atau pembaruan keamanan"],
+ ["Backup","Salinan data untuk pemulihan","Cadangan data jika terjadi kehilangan"],
+ ["Hashing","Menghasilkan nilai ringkas dari data","Transformasi satu arah untuk memverifikasi data"],
+ ["Least Privilege","Memberikan hak akses seminimal mungkin","Prinsip pembatasan hak akses"],
+ ["HTTPS","Komunikasi web yang dilindungi TLS","Protokol HTTP dengan enkripsi TLS"],
+ ["Incident Response","Proses menangani insiden keamanan","Tahapan penanganan insiden siber"]
+ ],
+ ethical:[
+ ["Authorization","Izin resmi sebelum pengujian keamanan","Persetujuan pemilik sistem untuk pengujian"],
+ ["Scope","Batas sistem yang boleh diuji","Ruang lingkup pengujian yang disepakati"],
+ ["Reconnaissance","Pengumpulan informasi awal secara berizin","Tahap pengumpulan informasi target yang disetujui"],
+ ["Vulnerability","Kelemahan yang dapat memengaruhi keamanan","Celah pada sistem atau aplikasi"],
+ ["Responsible Disclosure","Melaporkan temuan secara bertanggung jawab","Proses pelaporan kerentanan kepada pemilik sistem"],
+ ["Penetration Test","Pengujian keamanan dengan izin","Evaluasi keamanan terotorisasi"],
+ ["False Positive","Temuan yang ternyata bukan kerentanan","Peringatan yang keliru"],
+ ["Report","Dokumentasi temuan dan rekomendasi","Catatan hasil pengujian keamanan"],
+ ["Remediation","Memperbaiki kelemahan yang ditemukan","Tindakan untuk mengatasi kerentanan"],
+ ["Ethics","Prinsip perilaku yang bertanggung jawab","Pedoman moral dalam pengujian keamanan"]
+ ],
+ defense:[
+ ["SIEM","Mengumpulkan dan menganalisis log keamanan","Platform analisis kejadian keamanan"],
+ ["Monitoring","Mengamati kondisi sistem secara berkelanjutan","Pengawasan sistem dan jaringan"],
+ ["Alert","Pemberitahuan ketika kondisi tertentu terjadi","Notifikasi atas aktivitas yang perlu diperiksa"],
+ ["Log","Catatan aktivitas sistem","Rekaman kejadian pada sistem"],
+ ["Containment","Membatasi dampak insiden","Langkah membatasi penyebaran insiden"],
+ ["Recovery","Memulihkan layanan setelah insiden","Proses mengembalikan sistem ke kondisi normal"],
+ ["IOC","Indikator yang terkait aktivitas ancaman","Petunjuk teknis yang membantu identifikasi ancaman"],
+ ["SOC","Tim operasi keamanan","Pusat pemantauan dan respons keamanan"],
+ ["Triage","Menentukan prioritas suatu temuan","Proses mengelompokkan dan memprioritaskan insiden"],
+ ["Threat Intelligence","Informasi untuk memahami ancaman","Data analisis mengenai ancaman keamanan"]
+ ],
+ cloud:[
+ ["Virtual Machine","Komputer virtual yang berjalan di atas host","Lingkungan komputasi virtual"],
+ ["Container","Paket aplikasi dan dependensinya","Unit aplikasi terisolasi yang ringan"],
+ ["Load Balancer","Mendistribusikan permintaan ke beberapa server","Pembagi beban trafik"],
+ ["Scalability","Kemampuan menyesuaikan kapasitas sistem","Kemampuan sistem berkembang sesuai kebutuhan"],
+ ["Availability","Ketersediaan layanan untuk digunakan","Ukuran kesiapan layanan"],
+ ["Object Storage","Penyimpanan data sebagai objek","Sistem penyimpanan objek"],
+ ["Region","Wilayah geografis pusat data cloud","Lokasi geografis layanan cloud"],
+ ["IAM","Pengaturan identitas dan hak akses","Manajemen identitas serta akses"],
+ ["Deployment","Proses merilis aplikasi ke lingkungan tujuan","Penerapan aplikasi ke server"],
+ ["Monitoring","Pemantauan performa dan kesehatan layanan","Pengawasan metrik infrastruktur"]
+ ],
+ fullstack:[
+ ["Frontend","Bagian aplikasi yang berinteraksi dengan pengguna","Lapisan antarmuka pengguna"],
+ ["Backend","Bagian server yang memproses logika aplikasi","Lapisan pemrosesan di sisi server"],
+ ["API","Antarmuka komunikasi antarperangkat lunak","Kontrak komunikasi antar aplikasi"],
+ ["REST","Gaya arsitektur API berbasis resource","Pendekatan desain layanan web"],
+ ["SQL","Bahasa untuk mengelola database relasional","Bahasa query database"],
+ ["CRUD","Create, Read, Update, Delete","Empat operasi dasar pengelolaan data"],
+ ["JSON","Format pertukaran data terstruktur","Format data berbasis pasangan key-value"],
+ ["Session","Menyimpan konteks pengguna antar request","Mekanisme mempertahankan status pengguna"],
+ ["ORM","Memetakan objek program ke database","Lapisan penghubung objek dan tabel database"],
+ ["Validation","Memeriksa data sesuai aturan","Pemeriksaan masukan sebelum diproses"]
+ ],
+ design:[
+ ["Wireframe","Rancangan awal tata letak antarmuka","Kerangka struktur sebuah halaman"],
+ ["Prototype","Model interaktif untuk menguji desain","Simulasi awal produk"],
+ ["Typography","Pengaturan tampilan teks","Pemilihan dan penataan huruf"],
+ ["Contrast","Perbedaan visual antar elemen","Pembeda tingkat visual elemen"],
+ ["Hierarchy","Urutan prioritas informasi secara visual","Susunan elemen berdasarkan kepentingan"],
+ ["Accessibility","Kemudahan penggunaan oleh beragam pengguna","Prinsip desain yang inklusif"],
+ ["Consistency","Penggunaan pola desain yang seragam","Keseragaman elemen antarmuka"],
+ ["Usability","Kemudahan produk digunakan","Tingkat kemudahan penggunaan"],
+ ["User Flow","Urutan langkah pengguna menyelesaikan tugas","Alur interaksi pengguna"],
+ ["Responsive Design","Desain yang menyesuaikan ukuran layar","Pendekatan desain lintas perangkat"]
+ ],
+ network:[
+ ["IP Address","Alamat identitas perangkat pada jaringan IP","Identitas logis perangkat jaringan"],
+ ["DNS","Menerjemahkan nama domain menjadi alamat IP","Sistem penerjemahan nama domain"],
+ ["DHCP","Mendistribusikan konfigurasi IP secara otomatis","Protokol konfigurasi alamat jaringan"],
+ ["Router","Meneruskan paket antarjaringan","Perangkat penghubung jaringan"],
+ ["Switch","Menghubungkan perangkat dalam jaringan lokal","Perangkat penghubung perangkat LAN"],
+ ["TCP","Protokol transport yang andal dan berorientasi koneksi","Protokol komunikasi berorientasi koneksi"],
+ ["UDP","Protokol transport tanpa koneksi","Protokol komunikasi tanpa koneksi"],
+ ["Subnet","Pembagian jaringan menjadi bagian lebih kecil","Segmen dari sebuah jaringan IP"],
+ ["MAC Address","Identitas antarmuka jaringan pada lapisan data link","Alamat perangkat pada lapisan data link"],
+ ["Latency","Waktu tunda perjalanan data","Ukuran keterlambatan komunikasi jaringan"]
+ ],
+ hardware:[
+ ["CPU","Memproses instruksi komputer","Unit pemrosesan utama"],
+ ["RAM","Menyimpan data sementara saat perangkat bekerja","Memori kerja sementara"],
+ ["SSD","Penyimpanan berbasis flash","Media penyimpanan tanpa komponen mekanis bergerak"],
+ ["GPU","Memproses grafis dan komputasi paralel","Unit pemrosesan grafis"],
+ ["Motherboard","Menghubungkan komponen utama komputer","Papan sirkuit utama komputer"],
+ ["Power Supply","Menyediakan daya untuk komponen","Unit penyedia listrik komputer"],
+ ["Sensor","Mendeteksi perubahan kondisi lingkungan","Komponen pengindra kondisi fisik"],
+ ["Microcontroller","Mengendalikan perangkat elektronik tertanam","Komputer kecil untuk sistem embedded"],
+ ["Firmware","Perangkat lunak tingkat rendah pada perangkat","Kode pengendali dasar perangkat keras"],
+ ["GPIO","Pin input/output umum pada board","Antarmuka pin digital perangkat"]
+ ],
+ other:[
+ ["Operating System","Mengelola perangkat keras dan aplikasi","Perangkat lunak pengelola sistem"],
+ ["Open Source","Kode sumber tersedia dengan lisensi tertentu","Model distribusi perangkat lunak berbasis sumber terbuka"],
+ ["Version Control","Melacak perubahan kode","Sistem pengelolaan riwayat perubahan"],
+ ["Git","Sistem version control terdistribusi","Alat pengelolaan versi kode"],
+ ["Database","Mengorganisasi dan menyimpan data","Sistem penyimpanan data terstruktur"],
+ ["Compiler","Menerjemahkan kode sumber ke bentuk lain","Program penerjemah kode"],
+ ["Protocol","Aturan komunikasi antar sistem","Standar pertukaran informasi"],
+ ["Cloud Computing","Penyediaan sumber daya komputasi melalui jaringan","Model layanan komputasi berbasis jaringan"],
+ ["Automation","Menjalankan tugas secara otomatis","Pengurangan pekerjaan manual melalui sistem"],
+ ["Documentation","Catatan penggunaan dan cara kerja sistem","Dokumen penjelasan perangkat lunak"]
+ ]
+};
+
+const variants = [
+ (name,desc)=>`Apa fungsi utama dari ${name}?`,
+ (name,desc)=>`Dalam dunia teknologi, apa yang dimaksud dengan ${name}?`,
+ (name,desc)=>`Pernyataan mana yang paling tepat mengenai ${name}?`
+];
+
+function makeBank(key){
+ const data=concepts[key];
+ const bank=[];
+ data.forEach((item,i)=>{
+  const [name,desc,answer]=item;
+  variants.forEach((make,j)=>{
+   const wrong=data.filter((x,k)=>k!==i)
+    .map(x=>x[1]).slice(0,3);
+   const options=[answer,...wrong].sort(()=>Math.random()-.5);
+   bank.push({
+    question:make(name,desc),
+    answer:answer,
+    options:options,
+    explanation:desc+"."
+   });
+  });
+ });
+ return bank;
+}
+
+const banks={};
+Object.keys(concepts).forEach(key=>banks[key]=makeBank(key));
+
+let currentUser=null;
+let currentField=null;
+let quizQuestions=[];
+let questionIndex=0;
+let score=0;
+let selectedAnswer=null;
+let review=[];
+
+function getAccounts(){
+ try{return JSON.parse(localStorage.getItem("eps_accounts")||"{}")}
+ catch{return {}}
+}
+function showRegister(){
+ document.getElementById("loginForm").classList.add("hidden");
+ document.getElementById("registerForm").classList.remove("hidden");
+ document.getElementById("authMessage").textContent="";
+}
+function showLogin(){
+ document.getElementById("registerForm").classList.add("hidden");
+ document.getElementById("loginForm").classList.remove("hidden");
+ document.getElementById("authMessage").textContent="";
+}
+function register(){
+ const name=document.getElementById("regName").value.trim();
+ const user=document.getElementById("regUser").value.trim();
+ const pass=document.getElementById("regPass").value;
+ const accounts=getAccounts();
+ const msg=document.getElementById("authMessage");
+ if(!name||!user||!pass){msg.textContent="Please complete all fields.";return}
+ if(accounts[user]){msg.textContent="Username already exists.";return}
+ accounts[user]={name,password:pass,history:[]};
+ localStorage.setItem("eps_accounts",JSON.stringify(accounts));
+ msg.textContent="Account created. You can now login.";
+ showLogin();
+}
+function login(){
+ const user=document.getElementById("loginUser").value.trim();
+ const pass=document.getElementById("loginPass").value;
+ const account=getAccounts()[user];
+ if(!account||account.password!==pass){
+  document.getElementById("authMessage").textContent="Invalid login credentials.";
+  return;
+ }
+ currentUser=user;
+ currentUserData=account;
+ openApp();
+}
+let currentUserData=null;
+function openApp(){
+ document.getElementById("authPage").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("statName").textContent=currentUserData.name;
+ renderFields();
+ renderHistory();
+ updateStats();
+ goHome();
+}
+function logout(){
+ currentUser=null;currentUserData=null;
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("authPage").classList.remove("hidden");
+ showLogin();
+}
+function renderFields(){
+ const grid=document.getElementById("fieldGrid");
+ grid.replaceChildren();
+ fields.forEach((field,i)=>{
+  const card=document.createElement("div");
+  card.className="field";
+  const num=document.createElement("div");
+  num.className="number";
+  num.textContent="FIELD "+String(i+1).padStart(2,"0");
+  const title=document.createElement("h3");
+  title.textContent=field.name;
+  const desc=document.createElement("p");
+  desc.textContent=field.desc;
+  const arrow=document.createElement("span");
+  arrow.className="arrow";
+  arrow.textContent="→";
+  card.append(num,title,desc,arrow);
+  card.onclick=()=>startQuiz(field.id);
+  grid.appendChild(card);
+ });
+}
+function startQuiz(key){
+ currentField=key;
+ const source=banks[key]||banks.other;
+ quizQuestions=[...source].sort(()=>Math.random()-.5).slice(0,10);
+ questionIndex=0;score=0;review=[];selectedAnswer=null;
+ document.getElementById("homePage").classList.add("hidden");
+ document.getElementById("resultPage").classList.add("hidden");
+ document.getElementById("quizPage").classList.remove("hidden");
+ renderQuestion();
+}
+function renderQuestion(){
+ const q=quizQuestions[questionIndex];
+ selectedAnswer=null;
+ document.getElementById("quizField").textContent=
+  (fields.find(f=>f.id===currentField)?.name||"Technology General").toUpperCase();
+ document.getElementById("questionNumber").textContent=
+  "QUESTION "+(questionIndex+1)+" / 10";
+ document.getElementById("questionText").textContent=q.question;
+ document.getElementById("progressBar").style.width=(questionIndex*10)+"%";
+ document.getElementById("answeredCount").textContent=
+  "Answered: "+questionIndex+"/10";
+ document.getElementById("feedback").textContent="";
+ const next=document.getElementById("nextButton");
+ next.disabled=true;
+ next.textContent=questionIndex===9?"FINISH CHALLENGE":"NEXT QUESTION";
+ const box=document.getElementById("answers");
+ box.replaceChildren();
+ q.options.forEach(option=>{
+  const btn=document.createElement("button");
+  btn.className="answer";
+  btn.textContent=option;
+  btn.onclick=()=>chooseAnswer(option,btn);
+  box.appendChild(btn);
+ });
+}
+function chooseAnswer(option,button){
+ if(selectedAnswer!==null)return;
+ selectedAnswer=option;
+ const q=quizQuestions[questionIndex];
+ const correct=option===q.answer;
+ if(correct)score++;
+ review.push({question:q.question,chosen:option,answer:q.answer,correct});
+ document.querySelectorAll(".answer").forEach(btn=>{
+  btn.disabled=true;
+  if(btn.textContent===q.answer)btn.classList.add("correct");
+  else if(btn===button)btn.classList.add("wrong");
+ });
+ document.getElementById("feedback").textContent=
+  correct?"Correct answer.":"Incorrect. Correct answer: "+q.answer;
+ document.getElementById("feedback").style.color=
+  correct?"#168b58":"#d92732";
+ document.getElementById("answeredCount").textContent=
+  "Answered: "+(questionIndex+1)+"/10";
+ document.getElementById("progressBar").style.width=
+  ((questionIndex+1)*10)+"%";
+ document.getElementById("nextButton").disabled=false;
+}
+function nextQuestion(){
+ if(selectedAnswer===null)return;
+ if(questionIndex<9){questionIndex++;renderQuestion()}
+ else finishQuiz();
+}
+function finishQuiz(){
+ const percentage=score*10;
+ const record={
+  field:currentField,date:new Date().toLocaleString(),
+  score,percentage
+ };
+ currentUserData.history.unshift(record);
+ currentUserData.history=currentUserData.history.slice(0,50);
+ const accounts=getAccounts();
+ accounts[currentUser]=currentUserData;
+ localStorage.setItem("eps_accounts",JSON.stringify(accounts));
+
+ document.getElementById("quizPage").classList.add("hidden");
+ document.getElementById("resultPage").classList.remove("hidden");
+ document.getElementById("finalScore").textContent=percentage+"%";
+ document.getElementById("resultMessage").textContent=
+  percentage>=80?"Excellent Work!":percentage>=60?"Good Progress!":"Keep Learning!";
+ document.getElementById("resultDetail").textContent=
+  score+" correct answers out of 10 questions.";
+ const reviewBox=document.getElementById("answerReview");
+ reviewBox.replaceChildren();
+ review.forEach((item,i)=>{
+  const div=document.createElement("div");
+  div.className="review";
+  const title=document.createElement("strong");
+  title.textContent=(i+1)+". "+item.question;
+  const detail=document.createElement("p");
+  detail.textContent="Your answer: "+item.chosen;
+  const answer=document.createElement("small");
+  answer.textContent=(item.correct?"CORRECT":"INCORRECT")+" · Correct: "+item.answer;
+  answer.style.color=item.correct?"#168b58":"#d92732";
+  div.append(title,detail,answer);
+  reviewBox.appendChild(div);
+ });
+}
+function retryQuiz(){startQuiz(currentField)}
+function goHome(){
+ document.getElementById("homePage").classList.remove("hidden");
+ document.getElementById("quizPage").classList.add("hidden");
+ document.getElementById("resultPage").classList.add("hidden");
+ renderHistory();updateStats();
+ window.scrollTo(0,0);
+}
+function updateStats(){
+ const history=currentUserData?.history||[];
+ document.getElementById("statDone").textContent=history.length;
+ const best=history.length?Math.max(...history.map(x=>x.percentage)):0;
+ document.getElementById("statBest").textContent=best+"%";
+}
+function renderHistory(){
+ const box=document.getElementById("history");
+ box.replaceChildren();
+ const history=currentUserData?.history||[];
+ if(!history.length){box.textContent="No challenge completed yet.";return}
+ history.slice(0,8).forEach(item=>{
+  const row=document.createElement("div");
+  row.style.cssText="padding:10px 0;border-bottom:1px solid #eee;font-size:13px";
+  const name=fields.find(f=>f.id===item.field)?.name||"Technology General";
+  row.textContent=name+" — "+item.score+"/10 ("+item.percentage+"%) — "+item.date;
+  box.appendChild(row);
+ });
+}
+</script>
+</body>
+</html>
